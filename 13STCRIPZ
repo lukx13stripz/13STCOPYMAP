@@ -1,0 +1,95 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Gumawa ng Main Window
+local Window = Rayfield:CreateWindow({
+    Name = "13ST Network | Developer Test Panel",
+    LoadingTitle = "Loading System...",
+    LoadingSubtitle = "by Lukx",
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = "RayfieldSpecs",
+        FileName = "DevHub"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "",
+        Remember Joins = true
+    },
+    KeySystem = false -- Naka-disable para sa mabilisang testing
+})
+
+-- Gumawa ng Tab
+local MainTab = Window:CreateTab("System Cloner", 4483362458) -- Icon ID
+
+-- Mga default variables para sa Input
+local sourcePlayerName = ""
+local targetPlayerName = ""
+
+-- Input para sa Source Player
+MainTab:CreateInput({
+    Name = "Source Player Name",
+    PlaceholderText = "Sino ang kokopyahan?",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        sourcePlayerName = Text
+    end,
+})
+
+-- Input para sa Target Player
+MainTab:CreateInput({
+    Name = "Target Player Name",
+    PlaceholderText = "Sino ang makakatanggap?",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        targetPlayerName = Text
+    end,
+})
+
+-- Button para i-execute ang Clone Command
+MainTab:CreateButton({
+    Name = "Execute System Clone",
+    Callback = function()
+        if sourcePlayerName ~= "" and targetPlayerName ~= "" then
+            -- Magpapadala ng chat command (gamit ang dating setup natin sa Server)
+            local ChatService = game:GetService("TextChatService")
+            
+            -- Para sa bagong Roblox TextChatService
+            if ChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+                local channel = ChatService.TextChannels.RBXGeneral
+                channel:SendAsync("/clone " .. sourcePlayerName .. " " .. targetPlayerName)
+            else
+                -- Para sa lumang Legacy ChatService
+                game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(
+                    "/clone " .. sourcePlayerName .. " " .. targetPlayerName,
+                    "All"
+                )
+            end
+            
+            Rayfield:Notify({
+                Title = "Command Sent",
+                Content = "Cloning data mula kay " .. sourcePlayerName .. " papunta kay " .. targetPlayerName,
+                Duration = 4,
+                Image = 4483362458,
+            })
+        else
+            Rayfield:Notify({
+                Title = "Error",
+                Content = "Pakisulat ang pangalan ng Source at Target Player.",
+                Duration = 4,
+                Image = 4483362458,
+            })
+        end
+    end,
+})
+
+-- Isa pang Tab para sa mga karagdagang test toggles
+local VisualTab = Window:CreateTab("Toggles", 4483362458)
+
+VisualTab:CreateToggle({
+    Name = "Test Anti-Cheat Bypass Visual",
+    CurrentValue = false,
+    Flag = "Toggle1",
+    Callback = function(Value)
+        print("Test toggle state: ", Value)
+    end,
+})
